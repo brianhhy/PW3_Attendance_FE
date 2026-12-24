@@ -1,0 +1,4 @@
+# 설치 스크립트 실행을 허용할 의존성 (pnpm은 기본적으로 차단)
+allowBuilds:
+  sharp: true
+  unrs-resolver: true

@@ -30,6 +30,19 @@
 
 ---
 
+## 시작하기
+
+패키지 매니저는 [pnpm](https://pnpm.io/installation)을 사용합니다. (`npm install` 사용 금지)
+
+```bash
+pnpm install   # 의존성 설치
+pnpm dev       # 개발 서버 실행
+pnpm build     # 프로덕션 빌드
+pnpm lint      # 린트
+```
+
+---
+
 ## 프로젝트 구조
 
 ```
