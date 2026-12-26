@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { LayoutDashboard, ClipboardCheck, Settings, BarChart, X, LucideIcon, ChevronDown, UserRound, CalendarCheck, Users, UserStar, FileText, LogOut, KeyRound, Gift } from "lucide-react";
-import { getTodayKST } from "../utils/dateUtil";
+import { getAttendanceSunday } from "../utils/dateUtil";
 import { logout } from "../(api)/auth";
 import useAuthStore from "../(store)/authStore";
 import { removeCookie } from "@/lib/utils";
@@ -69,12 +69,13 @@ const Sidebar = ({ isMobile = false, onClose }: SidebarProps) => {
     useEffect(() => {
         const updateEvents = () => {
             const events = readEvents();
-            const today = getTodayKST();
-            const hasToday = events.some(
+            // 출석 정보와 마찬가지로 참관 수업이 있는 주의 일요일부터 토요일까지 표시한다.
+            const sunday = getAttendanceSunday();
+            const hasThisWeek = events.some(
                 (e: { date: string; type: string }) =>
-                    e.date === today && e.type === "parents_observation"
+                    e.type === "parents_observation" && !!e.date && getAttendanceSunday(e.date) === sunday
             );
-            setShowParentsMenu(hasToday);
+            setShowParentsMenu(hasThisWeek);
             setShowFriendsMenu(events.some((event) => event.type === "friend_invitation"));
         };
         const onStorage = (event: StorageEvent) => {

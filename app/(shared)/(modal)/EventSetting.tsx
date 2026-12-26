@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { CalendarDays, Check, ChevronDown, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { isSunday, sundayInputProps } from "../utils/dateUtil";
 import { readEvents, saveEvents, type SavedEvent } from "@/lib/events";
 
 const EVENT_TYPES = [
@@ -53,8 +54,10 @@ export default function EventSetting({ open, onOpenChange }: EventSettingProps) 
     }
   }, [open]);
 
+  const canAdd = !!selectedDate && isSunday(selectedDate);
+
   const handleConfirm = () => {
-    if (!selectedDate) return;
+    if (!canAdd) return;
     const newEvent: SavedEvent = { date: selectedDate, type: selectedType };
     const updated = [...savedEvents.filter((e) => e.date !== selectedDate || e.type !== selectedType), newEvent];
     try {
@@ -175,10 +178,12 @@ export default function EventSetting({ open, onOpenChange }: EventSettingProps) 
             <input
               id="event-date"
               type="date"
+              {...sundayInputProps}
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
               className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2.5 text-sm bg-white dark:bg-gray-800 dark:[color-scheme:dark] focus:outline-none focus:ring-2 focus:ring-[#2C79FF] focus:border-transparent"
             />
+            {!!selectedDate && !canAdd && <p role="alert" className="text-xs text-red-600">일요일만 선택할 수 있습니다.</p>}
           </div>
 
           <p className="text-xs text-gray-500 dark:text-gray-400">이벤트 설정은 현재 브라우저에 저장됩니다.</p>
@@ -192,7 +197,7 @@ export default function EventSetting({ open, onOpenChange }: EventSettingProps) 
             </button>
             <button
               onClick={handleConfirm}
-              disabled={!selectedDate}
+              disabled={!canAdd}
               className="flex-1 py-2.5 rounded-lg bg-[#2C79FF] text-sm font-medium text-white hover:bg-[#2C79FF]/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               추가

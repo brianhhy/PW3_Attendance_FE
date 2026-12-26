@@ -150,7 +150,7 @@ export default function ExportAttendance({ open, onOpenChange }: ExportAttendanc
           <div className="mb-6 opacity-50">
             <Image src="/images/logo.png" alt="logo" width={171} height={80} />
           </div>
-          <p className="text-gray-500 dark:text-gray-400 text-lg">오늘 출석한 인원이 없습니다.</p>
+          <p className="text-gray-500 dark:text-gray-400 text-lg">출석한 인원이 없습니다.</p>
         </div>
       );
     }

@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import DatePicker from "@/app/(shared)/(components)/DatePicker";
 import useThemeStore from "@/app/(shared)/(store)/themeStore";
 import useAttendanceStore from "@/app/(shared)/(store)/attendanceStore";
-import { toDateStringKST } from "@/app/(shared)/utils/dateUtil";
+import { addDays, getAttendanceSunday } from "@/app/(shared)/utils/dateUtil";
 import AttendanceBoard, { type View } from "@/components/attendance/AttendanceBoard";
 import { sample, teachers, type Sample } from "./sample";
 import styles from "./page.module.css";
@@ -18,7 +18,8 @@ export default function AttendancePage({ live, today, initialView }: { live: boo
   const { isDark, syncTheme, toggleTheme } = useThemeStore();
   const selectedDate = useAttendanceStore((state) => state.selectedDate);
   const setSelectedDate = useAttendanceStore((state) => state.setSelectedDate);
-  const [sampleDate, setSampleDate] = useState(today);
+  const thisSunday = getAttendanceSunday(today);
+  const [sampleDate, setSampleDate] = useState(thisSunday);
   const [samples, setSamples] = useState<Record<string, Sample>>({});
   const [resetKey, setResetKey] = useState(0);
   const date = live ? selectedDate : sampleDate;
@@ -27,10 +28,8 @@ export default function AttendancePage({ live, today, initialView }: { live: boo
 
   useEffect(() => { syncTheme(); }, [syncTheme]);
 
-  function moveDate(by: number) {
-    const next = new Date(`${date}T12:00:00`);
-    next.setDate(next.getDate() + by);
-    setDate(toDateStringKST(next));
+  function moveWeek(by: number) {
+    setDate(addDays(date, by * 7));
   }
 
   function updateSample(update: (current: Sample) => Sample) {
@@ -61,7 +60,7 @@ export default function AttendancePage({ live, today, initialView }: { live: boo
             {!live && (
               <button type="button" aria-label="미리보기 초기화" title="미리보기 초기화" onClick={() => {
                 setSamples({});
-                setSampleDate(today);
+                setSampleDate(thisSunday);
                 setResetKey((prev) => prev + 1);
               }}>
                 <RotateCcw size={16} /> <span>미리보기 초기화</span>
@@ -77,10 +76,10 @@ export default function AttendancePage({ live, today, initialView }: { live: boo
         <div className={styles.heading}>
           <h1>출석 체크 <span data-live={live}>{live ? "실제 출석" : "미리보기"}</span></h1>
           <div className={styles.date}>
-            <button type="button" aria-label="이전 날짜" onClick={() => moveDate(-1)}><ChevronLeft size={18} /></button>
+            <button type="button" aria-label="이전 주" onClick={() => moveWeek(-1)}><ChevronLeft size={18} /></button>
             <DatePicker value={date} onChange={setDate} className={styles.picker} />
-            <button type="button" aria-label="다음 날짜" onClick={() => moveDate(1)} disabled={date >= today}><ChevronRight size={18} /></button>
-            {date !== today && <button type="button" onClick={() => setDate(today)}>오늘</button>}
+            <button type="button" aria-label="다음 주" onClick={() => moveWeek(1)} disabled={date >= thisSunday}><ChevronRight size={18} /></button>
+            {date !== thisSunday && <button type="button" onClick={() => setDate(thisSunday)}>이번 주</button>}
           </div>
         </div>
         {live ? <LiveAttendance view={view} /> : (

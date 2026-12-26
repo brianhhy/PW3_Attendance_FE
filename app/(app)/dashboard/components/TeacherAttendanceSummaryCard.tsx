@@ -7,16 +7,11 @@ import { Users, ArrowRight } from "lucide-react";
 import { useTeacherAttendanceQuery } from "@/app/(shared)/(hooks)/useTeacherAttendance";
 import { getTeacherList } from "@/app/(shared)/(api)/teacher";
 import { queryKeys } from "@/app/(shared)/(api)/queryKeys";
-import { getTodayKST } from "@/app/(shared)/utils/dateUtil";
+import { formatAttendanceWeek, getAttendanceSunday } from "@/app/(shared)/utils/dateUtil";
 import SpotlightCard from "@/app/(shared)/(components)/SpotlightCard";
 
-const formatKoreanDate = (dateStr: string) => {
-  const [y, m, d] = dateStr.split("-");
-  return `${y}년 ${Number(m)}월 ${Number(d)}일`;
-};
-
 export default function TeacherAttendanceSummaryCard() {
-  const today = getTodayKST();
+  const sunday = getAttendanceSunday();
 
   const { data: teachers = [], isLoading: isTeachersLoading } = useQuery({
     queryKey: queryKeys.teachersList(),
@@ -24,7 +19,7 @@ export default function TeacherAttendanceSummaryCard() {
   });
 
   const { data: attendanceStatuses = {}, isLoading: isStatusLoading } =
-    useTeacherAttendanceQuery(today);
+    useTeacherAttendanceQuery(sunday);
 
   const isLoading = isTeachersLoading || isStatusLoading;
 
@@ -54,7 +49,7 @@ export default function TeacherAttendanceSummaryCard() {
             <Users className="w-5 h-5 text-gray-700 dark:text-gray-300" />
             선생님 출석 현황
           </h2>
-          <p className="text-sm text-gray-400 dark:text-gray-500 mt-0.5">{formatKoreanDate(today)}</p>
+          <p className="text-sm text-gray-400 dark:text-gray-500 mt-0.5">{formatAttendanceWeek(sunday)}</p>
         </div>
         <Link
           href="/attendance"

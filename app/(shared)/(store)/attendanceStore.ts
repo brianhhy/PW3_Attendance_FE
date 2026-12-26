@@ -3,6 +3,7 @@ import { getStudentAttendances, getTeacherAttendances, getParentAttendances } fr
 import type { AttendanceClassItem } from "../(api)/attendance";
 import { getStudentsList } from "../(api)/student";
 import { getTeacherList } from "../(api)/teacher";
+import { getAttendanceSunday } from "../utils/dateUtil";
 
 interface ClassInfo {
     id: number;
@@ -87,6 +88,7 @@ interface AttendanceStore {
     teacherAttendances: TeacherAttendance[];
     classAttendanceData: AttendanceClassItem[];
     parentAttendances: ParentAttendanceItem[];
+    // 출석 기준일. 항상 일요일이다.
     selectedDate: string;
     setSelectedDate: (date: string) => void;
     getAttendances: (date?: string) => Promise<void>;
@@ -97,15 +99,6 @@ interface AttendanceStore {
     headerSearch: { query: string; type: "student" | "teacher" } | null;
     setHeaderSearch: (search: { query: string; type: "student" | "teacher" } | null) => void;
 }
-
-// 오늘 날짜를 YYYY-MM-DD 형식의 문자열로 반환한다.
-const getTodayDateString = (): string => {
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, "0");
-    const day = String(today.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`;
-};
 
 // 날짜를 빠르게 연속으로 바꿀 때 getAttendances가 겹쳐 호출될 수 있다.
 // 응답 도착 순서가 요청 순서와 다를 수 있으므로, 가장 최근에 시작된 요청의 결과만 반영한다.
@@ -119,7 +112,7 @@ const useAttendanceStore = create<AttendanceStore>((set, get) => ({
     teacherAttendances: [],
     classAttendanceData: [],
     parentAttendances: [],
-    selectedDate: getTodayDateString(),
+    selectedDate: getAttendanceSunday(),
 
     selectedItem: null,
     headerSearch: null,
@@ -152,16 +145,17 @@ const useAttendanceStore = create<AttendanceStore>((set, get) => ({
         }
     },
 
-    // 선택된 날짜를 변경하고 해당 날짜의 출석 데이터를 갱신한다.
+    // 선택된 날짜를 그 주의 일요일로 변경하고 출석 데이터를 갱신한다.
     setSelectedDate: (date: string) => {
-        set({ selectedDate: date });
-        get().getAttendances(date);
+        const sunday = getAttendanceSunday(date);
+        set({ selectedDate: sunday });
+        get().getAttendances(sunday);
     },
 
-    // 지정된 날짜의 학생·선생님·학부모 출석 데이터를 한 번에 조회하여 store에 저장한다.
+    // 지정된 날짜가 속한 주의 일요일 기준으로 학생·선생님·학부모 출석 데이터를 한 번에 조회하여 store에 저장한다.
     getAttendances: async (date?: string) => {
-        const targetDate = date || get().selectedDate || getTodayDateString();
-        const schoolYear = new Date().getFullYear();
+        const targetDate = getAttendanceSunday(date || get().selectedDate);
+        const schoolYear = Number(targetDate.slice(0, 4));
         const requestId = ++latestAttendancesRequestId;
 
         try {

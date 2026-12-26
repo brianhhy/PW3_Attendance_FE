@@ -23,7 +23,7 @@ interface CardConfig {
 
 const cards: CardConfig[] = [
   { key: "report",   icon: BarChart2,   title: "월별 출석 보고서", desc: "저장된 보고서를 확인하세요" },
-  { key: "export",   icon: Send,        title: "출석부 보내기",   desc: "오늘 출석 현황을 공유하세요" },
+  { key: "export",   icon: Send,        title: "출석부 보내기",   desc: "이번 주 출석 현황을 공유하세요" },
   { key: "matching", icon: Users,       title: "반 배정하기",     desc: "학생·선생님을 반에 배정하세요" },
   { key: "event",    icon: CalendarDays, title: "이벤트 설정",    desc: "특별 일정을 등록하세요" },
 ];
