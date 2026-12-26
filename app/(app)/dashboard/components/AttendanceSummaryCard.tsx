@@ -4,17 +4,12 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { ClipboardCheck, ArrowRight } from "lucide-react";
 import { useStudentAttendanceQuery } from "@/app/(shared)/(hooks)/useStudentAttendance";
-import { getTodayKST } from "@/app/(shared)/utils/dateUtil";
+import { formatAttendanceWeek, getAttendanceSunday } from "@/app/(shared)/utils/dateUtil";
 import SpotlightCard from "@/app/(shared)/(components)/SpotlightCard";
 
-const formatKoreanDate = (dateStr: string) => {
-  const [y, m, d] = dateStr.split("-");
-  return `${y}년 ${Number(m)}월 ${Number(d)}일`;
-};
-
 export default function AttendanceSummaryCard() {
-  const today = getTodayKST();
-  const { data: classData = [], isLoading } = useStudentAttendanceQuery(today);
+  const sunday = getAttendanceSunday();
+  const { data: classData = [], isLoading } = useStudentAttendanceQuery(sunday);
 
   const stats = useMemo(() => {
     let total = 0;
@@ -42,7 +37,7 @@ export default function AttendanceSummaryCard() {
             <ClipboardCheck className="w-5 h-5 text-gray-700 dark:text-gray-300" />
             학생 출석 현황
           </h2>
-          <p className="text-sm text-gray-400 dark:text-gray-500 mt-0.5">{formatKoreanDate(today)}</p>
+          <p className="text-sm text-gray-400 dark:text-gray-500 mt-0.5">{formatAttendanceWeek(sunday)}</p>
         </div>
         <Link
           href="/attendance"

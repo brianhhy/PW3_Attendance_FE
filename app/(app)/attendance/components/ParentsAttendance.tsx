@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { getStudentClassesByYear, type StudentClassItem, type StudentClassStudentItem } from "../../../(shared)/(api)/student";
 import { markParentAttendance, getParentAttendances } from "../../../(shared)/(api)/attendance";
 import Alert from "../../../(shared)/(modal)/Alert";
-import { getTodayKST } from "../../../(shared)/utils/dateUtil";
+import { getAttendanceSunday } from "../../../(shared)/utils/dateUtil";
 
 type ParentType = "MOTHER" | "FATHER";
 type ParentStatus = "ATTEND" | "ABSENT" | null;
@@ -18,7 +18,7 @@ interface StudentRow {
 }
 
 export default function ParentsAttendance() {
-    const today = getTodayKST();
+    const sunday = getAttendanceSunday();
     const [students, setStudents] = useState<StudentRow[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [alertOpen, setAlertOpen] = useState(false);
@@ -46,7 +46,7 @@ export default function ParentsAttendance() {
 
                 // 기존 출석 정보 불러오기
                 try {
-                    const parentAttendances = await getParentAttendances(today);
+                    const parentAttendances = await getParentAttendances(sunday);
                     const attendanceMap = new Map(parentAttendances.map((a) => [a.studentId, a]));
                     allStudents.forEach((student) => {
                         const record = attendanceMap.get(student.studentId);
@@ -69,7 +69,7 @@ export default function ParentsAttendance() {
         };
 
         fetchData();
-    }, [today]);
+    }, [sunday]);
 
     const handleAttend = async (studentId: number, parentType: ParentType) => {
         const field = parentType === "MOTHER" ? "motherStatus" : "fatherStatus";
@@ -81,7 +81,7 @@ export default function ParentsAttendance() {
         );
 
         try {
-            await markParentAttendance(studentId, today, parentType, "ATTEND");
+            await markParentAttendance(studentId, sunday, parentType, "ATTEND");
             setAlertType("success");
             setAlertMessage("출석 체크가 완료되었습니다.");
             setAlertOpen(true);

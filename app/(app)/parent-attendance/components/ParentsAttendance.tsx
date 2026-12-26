@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from "react";
 import { getStudentClassesByYear, type StudentClassItem, type StudentClassStudentItem } from "../../../(shared)/(api)/student";
 import { markParentAttendance } from "../../../(shared)/(api)/attendance";
 import useAttendanceStore from "../../../(shared)/(store)/attendanceStore";
+import { getAttendanceSunday } from "../../../(shared)/utils/dateUtil";
 import Alert from "../../../(shared)/(modal)/Alert";
 import Search from "../../../(shared)/(components)/Search";
 
@@ -27,8 +28,7 @@ interface ClassGroup {
 }
 
 export default function ParentsAttendance() {
-    const d = new Date();
-    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const sunday = getAttendanceSunday();
 
     const { parentAttendances, getAttendances } = useAttendanceStore();
     const [baseStudents, setBaseStudents] = useState<Omit<StudentRow, "motherStatus" | "fatherStatus">[]>([]);
@@ -72,7 +72,7 @@ export default function ParentsAttendance() {
                     });
                 });
                 setBaseStudents(allStudents);
-                await getAttendances(today);
+                await getAttendances(sunday);
             } catch (error) {
                 console.error("학생 정보 조회 실패:", error);
             } finally {
@@ -80,7 +80,7 @@ export default function ParentsAttendance() {
             }
         };
         fetchData();
-    }, [today]);
+    }, [sunday]);
 
     const classGroups: ClassGroup[] = useMemo(() => {
         const attendanceMap = new Map(parentAttendances.map((a) => [a.studentId, a]));
@@ -120,8 +120,8 @@ export default function ParentsAttendance() {
         });
 
         try {
-            await markParentAttendance(studentId, today, parentType, newStatus);
-            await getAttendances(today);
+            await markParentAttendance(studentId, sunday, parentType, newStatus);
+            await getAttendances(sunday);
             setAlertType("success");
             setAlertMessage(newStatus === "ATTEND" ? "출석 체크가 완료되었습니다." : "출석이 취소되었습니다.");
             setAlertOpen(true);

@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Download, Gift, RefreshCw, Search, Trophy } from "lucide-react";
 import { getStudentDailyAttendances } from "@/app/(shared)/(api)/attendance";
 import { getNewFriends, newFriendErrorMessage } from "@/app/(shared)/(api)/newFriends";
-import { getTodayKST } from "@/app/(shared)/utils/dateUtil";
+import { getAttendanceSunday, isSunday, sundayInputProps } from "@/app/(shared)/utils/dateUtil";
 import { buildRaffleParticipants, drawParticipant, raffleResultsCsv, type RaffleWinner } from "@/lib/raffle";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,7 +20,8 @@ const panel = "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:b
 const secondaryButton = "inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm disabled:opacity-40 dark:border-slate-700";
 
 export default function FriendRafflePage() {
-  const [date, setDate] = useState(getTodayKST);
+  const [date, setDate] = useState(() => getAttendanceSunday());
+  const validDate = !!date && isSunday(date);
   const [sessions, setSessions] = useState<Record<string, RaffleSession>>({});
   const [search, setSearch] = useState("");
   const [drawError, setDrawError] = useState("");
@@ -28,7 +29,7 @@ export default function FriendRafflePage() {
   const students = useQuery({
     queryKey: ["raffle-attendance", date],
     queryFn: () => getStudentDailyAttendances(Number(date.slice(0, 4)), date),
-    enabled: !!date, retry: false,
+    enabled: validDate, retry: false,
   });
   const friends = useQuery({ queryKey: ["new-friends"], queryFn: getNewFriends, retry: false });
   const session = sessions[date] ?? emptySession;
@@ -39,7 +40,7 @@ export default function FriendRafflePage() {
   const filtered = participants.filter((person) => person.name.includes(search.trim()));
   const loading = students.isFetching || friends.isFetching;
   const error = students.error || friends.error;
-  const ready = !!date && students.isSuccess && friends.isSuccess && !loading && !error;
+  const ready = validDate && students.isSuccess && friends.isSuccess && !loading && !error;
   const lastRound = session.winners.at(-1)?.round ?? 0;
   const latestWinner = session.winners.at(-1);
 
@@ -101,15 +102,15 @@ export default function FriendRafflePage() {
           <div className="flex flex-wrap items-end gap-2">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="raffle-date">출석 날짜</Label>
-              <Input disabled={wheel?.spinning} id="raffle-date" type="date" value={date} onChange={(event) => { setWheel(null); setDate(event.target.value); setSearch(""); setDrawError(""); }} className="w-auto dark:[color-scheme:dark]" />
+              <Input disabled={wheel?.spinning} id="raffle-date" type="date" {...sundayInputProps} value={date} onChange={(event) => { setWheel(null); setDate(event.target.value); setSearch(""); setDrawError(""); }} className="w-auto dark:[color-scheme:dark]" />
             </div>
-            <button type="button" disabled={loading || !date} onClick={() => { void students.refetch(); void friends.refetch(); }} className={secondaryButton}><RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />명단 새로고침</button>
+            <button type="button" disabled={loading || !validDate} onClick={() => { void students.refetch(); void friends.refetch(); }} className={secondaryButton}><RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />명단 새로고침</button>
           </div>
         </div>
         <p className="mt-4 rounded-xl bg-blue-50 p-3 text-sm leading-relaxed text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">선택한 날짜의 출석·지각 학생과 전체 등록 초청 친구가 대상입니다. 선생님은 포함하지 않습니다. 초청 친구는 날짜 구분이 없으니 참석하지 않은 친구를 명단에서 제외해주세요.</p>
         {error && <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">{newFriendErrorMessage(error, "명단을 불러오지 못했습니다. 명단 새로고침을 눌러주세요.")} 전체 명단을 불러온 뒤 추첨할 수 있습니다.</p>}
         {loading && <p role="status" className="mt-3 text-sm text-slate-500">추첨 명단을 불러오고 있습니다.</p>}
-        {!date && <p role="status" className="mt-3 text-sm text-slate-500">출석 날짜를 선택해주세요.</p>}
+        {!validDate && <p role="status" className="mt-3 text-sm text-slate-500">출석 날짜는 일요일만 선택할 수 있습니다.</p>}
         {ready && <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm"><span>출석 학생 <strong>{participants.filter((person) => person.source === "student").length}명</strong></span><span>초청 친구 <strong>{participants.filter((person) => person.source === "friend").length}명</strong></span><span className="text-[#2C79FF] dark:text-blue-300">추첨 가능 <strong>{eligible.length}명</strong></span><span className="text-slate-500">당첨 {session.winners.length}명</span></div>}
       </section>
 

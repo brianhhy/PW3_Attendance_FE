@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
+import { isSunday } from "../utils/dateUtil";
 
 interface DatePickerProps {
   value: string;
@@ -26,7 +27,7 @@ const getDaysInMonth = (date: Date): number =>
 const getFirstDayOfMonth = (date: Date): number =>
   new Date(date.getFullYear(), date.getMonth(), 1).getDay();
 
-// 날짜 하나만 고르는 팝업 캘린더. 미래 날짜는 선택할 수 없다.
+// 출석 날짜를 고르는 팝업 캘린더. 일요일만 선택할 수 있고, 미래 날짜는 선택할 수 없다.
 export default function DatePicker({ value, onChange, className = "" }: DatePickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [viewMonth, setViewMonth] = useState(() => new Date(value));
@@ -52,11 +53,14 @@ export default function DatePicker({ value, onChange, className = "" }: DatePick
     };
   }, [isOpen]);
 
-  const handleSelect = (day: number) => {
+  const toDateString = (day: number): string => {
     const year = viewMonth.getFullYear();
     const month = viewMonth.getMonth() + 1;
-    const dateString = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-    onChange(dateString);
+    return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  };
+
+  const handleSelect = (day: number) => {
+    onChange(toDateString(day));
     setIsOpen(false);
   };
 
@@ -111,15 +115,15 @@ export default function DatePicker({ value, onChange, className = "" }: DatePick
   }
 
   for (let day = 1; day <= daysInMonth; day++) {
-    const future = isFuture(day);
+    const disabled = isFuture(day) || !isSunday(toDateString(day));
     days.push(
       <button
         key={day}
         type="button"
-        onClick={() => !future && handleSelect(day)}
-        disabled={future}
+        onClick={() => handleSelect(day)}
+        disabled={disabled}
         className={`w-8 h-8 rounded-full flex items-center justify-center text-xs transition-colors ${
-          future
+          disabled
             ? "text-gray-300 dark:text-gray-600 cursor-not-allowed"
             : isSelected(day)
             ? "bg-[#2C79FF] text-white font-bold"
